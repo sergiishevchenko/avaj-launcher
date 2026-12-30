@@ -1,0 +1,11 @@
+package avaj.simulator;
+
+public class WeatherTower extends Tower {
+	public String getWeather(Coordinates coordinates) {
+		return WeatherProvider.getInstance().getCurrentWeather(coordinates);
+	}
+
+	public void changeWeather() {
+		conditionChanged();
+	}
+}
