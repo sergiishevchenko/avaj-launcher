@@ -16,18 +16,29 @@ public abstract class Aircraft extends Flyable {
 		return getClass().getSimpleName() + "#" + name + "(" + id + ")";
 	}
 
+	@Override
+	public void registerTower(WeatherTower weatherTower) {
+		super.registerTower(weatherTower);
+		if (coordinates.getHeight() == 0)
+			land();
+	}
+
 	protected void react(int dLon, int dLat, int dH, String msg) {
-		Simulator.log(this + ": " + msg);
-		int h = coordinates.getHeight() + dH;
-		if (h > 100)
-			h = 100;
+		SimulationLogger.getInstance().log(this + ": " + msg);
 		coordinates = new Coordinates(
-				coordinates.getLongitude() + dLon,
-				coordinates.getLatitude() + dLat,
-				Math.max(h, 0));
-		if (h <= 0) {
-			Simulator.log(this + " landing.");
-			weatherTower.unregister(this);
-		}
+				advance(coordinates.getLongitude(), dLon),
+				advance(coordinates.getLatitude(), dLat),
+				coordinates.getHeight() + dH);
+		if (coordinates.getHeight() == 0)
+			land();
+	}
+
+	private int advance(int value, int delta) {
+		return (int) Math.min((long) value + delta, Integer.MAX_VALUE);
+	}
+
+	private void land() {
+		SimulationLogger.getInstance().log(this + " landing.");
+		weatherTower.unregister(this);
 	}
 }

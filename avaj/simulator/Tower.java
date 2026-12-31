@@ -8,12 +8,16 @@ public class Tower {
 
 	public void register(Flyable flyable) {
 		observers.add(flyable);
-		Simulator.log("Tower says: " + flyable + " registered to weather tower.");
+		SimulationLogger.getInstance().log("Tower says: " + flyable + " registered to weather tower.");
 	}
 
 	public void unregister(Flyable flyable) {
 		observers.remove(flyable);
-		Simulator.log("Tower says: " + flyable + " unregistered from weather tower.");
+		SimulationLogger.getInstance().log("Tower says: " + flyable + " unregistered from weather tower.");
+	}
+
+	public boolean hasObservers() {
+		return !observers.isEmpty();
 	}
 
 	protected void conditionChanged() {
