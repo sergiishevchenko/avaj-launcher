@@ -1,5 +1,6 @@
 package avaj.simulator;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -190,6 +191,8 @@ public class AvajTest {
 		Path log = workDir.resolve("simulation.txt");
 		check("valid scenario succeeds", result.exitCode == 0);
 		check("valid scenario creates simulation.txt", Files.exists(log));
+		if (!Files.exists(log))
+			return;
 		String output = Files.readString(log);
 		check("log contains registration", output.contains("Tower says: Balloon#"));
 		check("log contains weather message", output.contains("Balloon#B1(") && output.contains(": "));
@@ -232,11 +235,22 @@ public class AvajTest {
 		List<String> command = new ArrayList<>();
 		command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
 		command.add("-cp");
-		command.add(System.getProperty("java.class.path"));
+		command.add(absoluteClassPath());
 		command.add(Simulator.class.getName());
 		for (String arg : args)
 			command.add(arg);
 		return command;
+	}
+
+	private static String absoluteClassPath() {
+		String[] entries = System.getProperty("java.class.path").split(File.pathSeparator);
+		StringBuilder classPath = new StringBuilder();
+		for (int i = 0; i < entries.length; i++) {
+			if (i > 0)
+				classPath.append(File.pathSeparator);
+			classPath.append(Path.of(entries[i]).toAbsolutePath());
+		}
+		return classPath.toString();
 	}
 
 	private static Path writeScenario(String name, String content) throws IOException {
